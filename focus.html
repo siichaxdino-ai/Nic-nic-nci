@@ -1,0 +1,1288 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>รักนิกที่สุดเลยนะ 🩷 My Melody for นิก</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Mali:ital,wght@0,400;0,600;0,700;1,400&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-cream: #FFF6F9;
+      --pink-main: #FFA6C7;
+      --pink-soft: #FFD6E7;
+      --pink-deep: #FF6B9E;
+      --brown-line: #8E5327;
+      --blue-bow: #A4D2FF;
+      --yellow-nose: #FFD61A;
+      --card-bg: #FFFFFF;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Mali', 'Nunito', sans-serif;
+      background-color: var(--bg-cream);
+      background-image:
+        radial-gradient(#ffcce0 1.8px, transparent 1.8px),
+        radial-gradient(#ffe3ee 1.8px, #FFF6F9 1.8px);
+      background-size: 36px 36px;
+      background-position: 0 0, 18px 18px;
+      color: var(--brown-line);
+      min-height: 100vh;
+      overflow-x: hidden;
+      padding: 20px 14px 90px;
+    }
+
+    /* Floating Background Hearts */
+    .floating-hearts {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+    .bg-heart {
+      position: absolute;
+      bottom: -40px;
+      opacity: 0.45;
+      animation: floatUp linear infinite;
+    }
+    @keyframes floatUp {
+      0% { transform: translateY(0) rotate(0deg) scale(0.8); opacity: 0; }
+      15% { opacity: 0.5; }
+      85% { opacity: 0.5; }
+      100% { transform: translateY(-110vh) rotate(25deg) scale(1.2); opacity: 0; }
+    }
+
+    /* ============================
+       INTRO: DRAW A HEART TO UNLOCK
+       ============================ */
+    #intro-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(255, 240, 246, 0.97);
+      backdrop-filter: blur(8px);
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      transition: opacity 0.55s ease, transform 0.55s ease;
+    }
+    #intro-overlay.hidden {
+      opacity: 0;
+      pointer-events: none;
+      transform: scale(1.05);
+    }
+    .envelope-card {
+      background: #fff;
+      border: 4px solid var(--brown-line);
+      border-radius: 30px;
+      padding: 26px 22px;
+      max-width: 400px;
+      width: 100%;
+      text-align: center;
+      box-shadow: 0 12px 0 #F4B8CE, 0 20px 35px rgba(142, 83, 39, 0.12);
+    }
+    .envelope-badge {
+      display: inline-block;
+      background: var(--blue-bow);
+      border: 2.5px solid var(--brown-line);
+      border-radius: 999px;
+      padding: 4px 14px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+
+    .draw-box {
+      position: relative;
+      width: 260px;
+      height: 220px;
+      margin: 14px auto 10px;
+      background: #FFF9FC;
+      border: 3px dashed var(--pink-main);
+      border-radius: 22px;
+      overflow: hidden;
+      box-shadow: inset 0 3px 10px rgba(255, 166, 199, 0.18);
+    }
+    #heart-canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      cursor: crosshair;
+      touch-action: none;
+    }
+
+    .draw-hint {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--pink-deep);
+      min-height: 22px;
+      margin-bottom: 12px;
+    }
+
+    .intro-actions {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .clear-btn {
+      background: #FFF3B0;
+      color: var(--brown-line);
+      border: 2.5px solid var(--brown-line);
+      border-radius: 999px;
+      padding: 10px 18px;
+      font-family: 'Mali', sans-serif;
+      font-size: 0.92rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 3px 0 var(--brown-line);
+    }
+    .clear-btn:active {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 var(--brown-line);
+    }
+
+    .open-btn {
+      background: var(--pink-deep);
+      color: #fff;
+      border: 3px solid var(--brown-line);
+      border-radius: 999px;
+      padding: 11px 24px;
+      font-family: 'Mali', sans-serif;
+      font-size: 1.05rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 5px 0 var(--brown-line);
+      transition: all 0.2s;
+    }
+    .open-btn:disabled {
+      background: #E7D5DC;
+      color: #9E828C;
+      border-color: #B99CA6;
+      box-shadow: 0 4px 0 #B99CA6;
+      cursor: not-allowed;
+    }
+    .open-btn:not(:disabled):hover { transform: translateY(-2px); }
+    .open-btn:not(:disabled):active { transform: translateY(3px); box-shadow: 0 2px 0 var(--brown-line); }
+    .open-btn.unlocked { animation: popUnlock 0.5s ease; }
+    @keyframes popUnlock {
+      0% { transform: scale(0.9); }
+      50% { transform: scale(1.1); }
+      100% { transform: scale(1); }
+    }
+
+    /* Main Container */
+    .container {
+      position: relative;
+      z-index: 1;
+      max-width: 720px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    .card {
+      background: var(--card-bg);
+      border: 3.5px solid var(--brown-line);
+      border-radius: 28px;
+      padding: 26px 22px;
+      box-shadow: 0 8px 0 #F6C1D5;
+      position: relative;
+    }
+
+    /* Hero Card */
+    .hero-card {
+      text-align: center;
+      background: linear-gradient(180deg, #FFFFFF 0%, #FFF0F6 100%);
+    }
+    .tag-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--pink-soft);
+      border: 2.5px solid var(--brown-line);
+      border-radius: 999px;
+      padding: 5px 16px;
+      font-weight: 700;
+      font-size: 0.92rem;
+      margin-bottom: 10px;
+    }
+    h1 {
+      font-size: clamp(1.85rem, 5vw, 2.6rem);
+      color: var(--pink-deep);
+      text-shadow: 2px 2px 0 #FFE0EC;
+      margin-bottom: 8px;
+    }
+    .nik-highlight {
+      display: inline-block;
+      background: #FFF3B0;
+      border: 2.5px solid var(--brown-line);
+      border-radius: 14px;
+      padding: 2px 14px;
+      color: var(--brown-line);
+      transform: rotate(-2deg);
+    }
+    .subtitle {
+      font-size: 1.02rem;
+      line-height: 1.7;
+      max-width: 520px;
+      margin: 8px auto 0;
+    }
+
+    /* My Melody SVG */
+    .mymelo-wrap {
+      width: 230px;
+      margin: 10px auto 4px;
+      cursor: pointer;
+      transition: transform 0.25s ease;
+    }
+    .mymelo-wrap:hover { transform: scale(1.05) rotate(-1.5deg); }
+    .mymelo-wrap svg {
+      width: 100%;
+      height: auto;
+      filter: drop-shadow(0 6px 0 rgba(255, 166, 199, 0.4));
+      animation: meloBounce 2.6s ease-in-out infinite;
+    }
+    @keyframes meloBounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-7px); }
+    }
+    .speech-bubble {
+      display: inline-block;
+      background: #fff;
+      border: 2.5px solid var(--brown-line);
+      border-radius: 18px;
+      padding: 8px 16px;
+      font-size: 0.94rem;
+      font-weight: 700;
+      margin-top: 4px;
+      box-shadow: 0 3px 0 #F4B8CE;
+    }
+
+    .love-action-row {
+      margin-top: 18px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: center;
+      gap: 12px;
+    }
+    .love-btn {
+      background: linear-gradient(180deg, #FF85B3 0%, #FF5C97 100%);
+      color: #fff;
+      border: 3px solid var(--brown-line);
+      border-radius: 999px;
+      padding: 11px 24px;
+      font-family: 'Mali', sans-serif;
+      font-size: 1.05rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 5px 0 var(--brown-line);
+      transition: all 0.15s;
+    }
+    .love-btn:active {
+      transform: translateY(3px);
+      box-shadow: 0 2px 0 var(--brown-line);
+    }
+    .counter-pill {
+      background: var(--blue-bow);
+      border: 2.5px solid var(--brown-line);
+      border-radius: 999px;
+      padding: 9px 18px;
+      font-weight: 700;
+      font-size: 0.96rem;
+    }
+
+    /* ============================
+       MY MELODY VINYL PLAYER PROP
+       ============================ */
+    .section-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 1.3rem;
+      font-weight: 700;
+      margin-bottom: 16px;
+    }
+
+    .turntable-prop {
+      background: linear-gradient(180deg, #FFE4EF 0%, #FFC9DF 100%);
+      border: 4px solid var(--brown-line);
+      border-radius: 28px;
+      padding: 22px 20px;
+      box-shadow: 0 10px 0 #E89BB9, inset 0 4px 0 rgba(255,255,255,0.7);
+      position: relative;
+    }
+
+    .prop-top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .prop-brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #FFF;
+      border: 2.5px solid var(--brown-line);
+      border-radius: 999px;
+      padding: 4px 12px;
+      font-size: 0.85rem;
+      font-weight: 700;
+    }
+
+    .mode-switch {
+      display: inline-flex;
+      background: #fff;
+      border: 2.5px solid var(--brown-line);
+      border-radius: 999px;
+      padding: 3px;
+      gap: 4px;
+    }
+    .mode-btn {
+      border: none;
+      background: transparent;
+      font-family: 'Mali', sans-serif;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--brown-line);
+      padding: 4px 11px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .mode-btn.active {
+      background: var(--blue-bow);
+      box-shadow: inset 0 0 0 2px var(--brown-line);
+    }
+
+    .turntable-stage {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 24px;
+      background: #FFF8FB;
+      border: 3px solid var(--brown-line);
+      border-radius: 22px;
+      padding: 22px 16px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .platter-area {
+      position: relative;
+      width: 190px;
+      height: 190px;
+      flex-shrink: 0;
+    }
+
+    .vinyl-disc {
+      width: 180px;
+      height: 180px;
+      border-radius: 50%;
+      background:
+        radial-gradient(circle at center, #FFF 0 6px, var(--brown-line) 7px 9px, #FFA6C7 10px 34px, var(--brown-line) 35px 38px,
+        #3F2A21 39px 52px, #52372C 53px 54px, #3F2A21 55px 70px, #52372C 71px 72px, #3F2A21 73px 100%);
+      border: 4px solid var(--brown-line);
+      box-shadow: 0 6px 0 rgba(142, 83, 39, 0.25);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      animation: spinVinyl 4s linear infinite;
+      animation-play-state: paused;
+    }
+    .vinyl-disc.playing { animation-play-state: running; }
+    @keyframes spinVinyl {
+      100% { transform: rotate(360deg); }
+    }
+
+    .vinyl-shine {
+      position: absolute;
+      inset: 6px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, rgba(255,255,255,0.22) 0%, transparent 45%, rgba(255,255,255,0.14) 100%);
+      pointer-events: none;
+    }
+    .vinyl-label-text {
+      position: absolute;
+      font-size: 0.62rem;
+      font-weight: 800;
+      color: var(--brown-line);
+      top: 44px;
+      letter-spacing: 0.3px;
+    }
+
+    .tonearm-pivot {
+      position: absolute;
+      top: 6px;
+      right: 0;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: var(--blue-bow);
+      border: 3px solid var(--brown-line);
+      z-index: 5;
+      box-shadow: 0 3px 0 rgba(142,83,39,0.2);
+    }
+    .tonearm-rod {
+      position: absolute;
+      top: 14px;
+      left: 11px;
+      width: 8px;
+      height: 110px;
+      background: #FFF;
+      border: 3px solid var(--brown-line);
+      border-radius: 6px;
+      transform-origin: top center;
+      transform: rotate(-16deg);
+      transition: transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .tonearm-pivot.playing .tonearm-rod { transform: rotate(24deg); }
+    .tonearm-head {
+      position: absolute;
+      bottom: -10px;
+      left: -5px;
+      width: 14px;
+      height: 18px;
+      background: var(--pink-deep);
+      border: 3px solid var(--brown-line);
+      border-radius: 4px;
+    }
+
+    .prop-notes {
+      position: absolute;
+      top: 10px;
+      left: 14px;
+      font-size: 1.2rem;
+      opacity: 0;
+      pointer-events: none;
+    }
+    .turntable-stage.playing .prop-notes {
+      animation: noteFloat 2.2s ease-in-out infinite;
+    }
+    @keyframes noteFloat {
+      0% { transform: translateY(12px) scale(0.8); opacity: 0; }
+      40% { opacity: 1; }
+      100% { transform: translateY(-22px) rotate(12deg) scale(1.1); opacity: 0; }
+    }
+
+    .player-controls-panel { flex: 1; min-width: 240px; }
+    .track-title { font-size: 1.25rem; font-weight: 800; color: var(--pink-deep); }
+    .track-artist { font-size: 0.9rem; margin-bottom: 10px; opacity: 0.9; }
+
+    .eq-bars { display: flex; align-items: flex-end; gap: 4px; height: 22px; margin-bottom: 10px; }
+    .eq-bar {
+      width: 6px;
+      height: 6px;
+      background: var(--pink-deep);
+      border: 1.5px solid var(--brown-line);
+      border-radius: 4px;
+      transition: height 0.2s;
+    }
+    .playing .eq-bar { animation: eqDance 0.7s ease-in-out infinite alternate; }
+    .playing .eq-bar:nth-child(2) { animation-delay: 0.15s; background: var(--blue-bow); }
+    .playing .eq-bar:nth-child(3) { animation-delay: 0.3s; }
+    .playing .eq-bar:nth-child(4) { animation-delay: 0.45s; background: var(--yellow-nose); }
+    .playing .eq-bar:nth-child(5) { animation-delay: 0.2s; }
+    @keyframes eqDance {
+      0% { height: 6px; }
+      100% { height: 22px; }
+    }
+
+    .progress-wrap { margin-bottom: 12px; }
+    .progress-slider {
+      -webkit-appearance: none;
+      width: 100%;
+      height: 10px;
+      background: var(--pink-soft);
+      border: 2px solid var(--brown-line);
+      border-radius: 999px;
+      outline: none;
+      cursor: pointer;
+    }
+    .progress-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--pink-deep);
+      border: 2.5px solid var(--brown-line);
+      cursor: pointer;
+    }
+    .time-row { display: flex; justify-content: space-between; font-size: 0.8rem; font-weight: 700; margin-top: 4px; }
+
+    .btn-controls { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
+    .play-main-btn {
+      background: var(--pink-deep);
+      color: #fff;
+      border: 3px solid var(--brown-line);
+      border-radius: 999px;
+      padding: 9px 22px;
+      font-family: 'Mali', sans-serif;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 4px 0 var(--brown-line);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .play-main-btn:active { transform: translateY(2px); box-shadow: 0 2px 0 var(--brown-line); }
+
+    .upload-mp3-btn {
+      background: #FFF3B0;
+      color: var(--brown-line);
+      border: 2.5px solid var(--brown-line);
+      border-radius: 999px;
+      padding: 8px 14px;
+      font-family: 'Mali', sans-serif;
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      box-shadow: 0 3px 0 var(--brown-line);
+    }
+    .upload-mp3-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--brown-line); }
+
+    .status-note {
+      margin-top: 10px;
+      font-size: 0.82rem;
+      background: #FFF;
+      border: 2px dashed var(--pink-main);
+      border-radius: 12px;
+      padding: 8px 12px;
+      line-height: 1.5;
+    }
+
+    #yt-hidden-box {
+      position: fixed;
+      width: 2px;
+      height: 2px;
+      opacity: 0.01;
+      pointer-events: none;
+      bottom: 0;
+      left: 0;
+    }
+
+    /* Reasons Grid */
+    .reasons-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 14px;
+      margin-top: 10px;
+    }
+    .reason-item {
+      background: #FFF5F9;
+      border: 2.5px solid var(--brown-line);
+      border-radius: 20px;
+      padding: 16px;
+      transition: transform 0.2s;
+    }
+    .reason-item:hover { transform: translateY(-4px); background: #FFEBF3; }
+    .reason-emoji { font-size: 1.5rem; margin-bottom: 6px; display: block; }
+    .reason-item h3 { font-size: 1.03rem; margin-bottom: 4px; color: var(--pink-deep); }
+    .reason-item p { font-size: 0.9rem; line-height: 1.55; }
+
+    /* Letter */
+    .letter-paper {
+      background: repeating-linear-gradient(#FFFFFF, #FFFFFF 31px, #FFE3EE 32px);
+      border: 2.5px solid var(--brown-line);
+      border-radius: 20px;
+      padding: 20px 18px;
+      line-height: 32px;
+      font-size: 1rem;
+    }
+
+    /* Floating Mini Prop Controller */
+    .mini-prop-float {
+      position: fixed;
+      bottom: 16px;
+      right: 16px;
+      z-index: 60;
+      background: #FFF;
+      border: 3px solid var(--brown-line);
+      border-radius: 999px;
+      padding: 7px 14px 7px 9px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      box-shadow: 0 5px 0 #F4B8CE;
+      cursor: pointer;
+    }
+    .mini-disc {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: radial-gradient(circle, #FFF 0 4px, var(--pink-deep) 5px 100%);
+      border: 2.5px solid var(--brown-line);
+      animation: spinVinyl 3s linear infinite;
+      animation-play-state: paused;
+    }
+    .mini-disc.playing { animation-play-state: running; }
+
+    .burst-heart {
+      position: fixed;
+      pointer-events: none;
+      font-size: 22px;
+      z-index: 999;
+      animation: burst 1.1s ease-out forwards;
+    }
+    @keyframes burst {
+      0% { transform: translate(0, 0) scale(0.6); opacity: 1; }
+      100% { transform: translate(var(--tx), var(--ty)) scale(1.4) rotate(var(--rot)); opacity: 0; }
+    }
+
+    footer { text-align: center; font-size: 0.9rem; opacity: 0.85; }
+  </style>
+</head>
+<body>
+
+  <div class="floating-hearts" id="floating-hearts"></div>
+
+  <!-- Intro: Draw a Heart to Unlock -->
+  <div id="intro-overlay">
+    <div class="envelope-card">
+      <div class="envelope-badge">💌 จดหมายลับสำหรับ "นิก"</div>
+      <h2 style="font-size: 1.42rem; color: var(--pink-deep); margin-bottom: 4px;">วาดรูปหัวใจเพื่อเปิดจดหมาย</h2>
+      <p style="font-size: 0.92rem; line-height: 1.5;">
+        ลองลากเส้นตามรอยรูปหัวใจด้านล่างก่อนนะ<br>ถึงจะเปิดอ่านความในใจได้ 🩷
+      </p>
+
+      <div class="draw-box">
+        <canvas id="heart-canvas" width="260" height="220"></canvas>
+      </div>
+
+      <div class="draw-hint" id="draw-hint">✏️ ลากเส้นวาดรูปหัวใจให้ครบนะ (0%)</div>
+
+      <div class="intro-actions">
+        <button class="clear-btn" onclick="resetHeartCanvas()">วาดใหม่ 🔄</button>
+        <button class="open-btn" id="unlock-open-btn" disabled onclick="openSurprise()">🔒 เปิดจดหมายเลย</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Hidden Audio & Hidden YouTube Player -->
+  <audio id="local-audio" preload="auto">
+    <source src="stuck-with-u.mp3" type="audio/mpeg">
+  </audio>
+  <input type="file" id="mp3-picker" accept="audio/*" style="display: none;" onchange="loadUserAudio(event)">
+  <div id="yt-hidden-box"><div id="yt-player"></div></div>
+
+  <main class="container">
+
+    <!-- Hero Card -->
+    <section class="card hero-card">
+      <div class="tag-pill">🎀 Specially Made for นิก</div>
+      <h1>เค้าชอบและ <span class="nik-highlight">รักนิก</span> ที่สุดเลยนะ</h1>
+      <p class="subtitle">
+        ไม่ว่าจะวันไหนๆ ก็อยากมี <strong>"นิก"</strong> อยู่ข้างๆ แบบนี้ไปตลอดเลย
+        ขอบคุณที่เข้ามาเป็นเรื่องราวที่น่ารักที่สุดในชีวิตเค้านะ 🩷
+      </p>
+
+      <!-- Accurate My Melody SVG matching the reference image -->
+      <div class="mymelo-wrap" onclick="meloTalk(event)" title="จิ้มน้องมายเมดูสิ!">
+        <svg viewBox="0 0 400 420" xmlns="http://www.w3.org/2000/svg">
+          <!-- Tall Left Ear -->
+          <path d="M130 158 C134 90, 156 32, 188 26 C210 22, 217 50, 213 78"
+                fill="#FFA6C7" stroke="#8E5327" stroke-width="9.5" stroke-linecap="round" stroke-linejoin="round"/>
+
+          <!-- Main Pink Hood & Curled Right Ear -->
+          <path d="M110 176
+                   C96 205, 96 244, 114 268
+                   C128 286, 155 294, 200 294
+                   C245 294, 272 286, 286 268
+                   C304 244, 304 195, 272 162
+                   C274 114, 256 76, 222 76
+                   C192 76, 174 100, 177 128
+                   C180 150, 206 158, 226 146
+                   C235 140, 240 130, 241 122"
+                fill="#FFA6C7" stroke="#8E5327" stroke-width="9.5" stroke-linecap="round" stroke-linejoin="round"/>
+
+          <path d="M128 158 L178 148 L270 162 L286 265 L114 265 Z" fill="#FFA6C7"/>
+          <path d="M222 76 C192 76, 174 100, 177 128 C180 150, 206 158, 226 146 C235 140, 240 130, 241 122"
+                fill="none" stroke="#8E5327" stroke-width="9.5" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M130 158 C134 90, 156 32, 188 26 C210 22, 217 50, 213 78"
+                fill="none" stroke="#8E5327" stroke-width="9.5" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M110 176 C96 205, 96 244, 114 268 C128 286, 155 294, 200 294 C245 294, 272 286, 286 268 C304 244, 304 195, 272 162 C274 114, 256 76, 222 76"
+                fill="none" stroke="#8E5327" stroke-width="9.5" stroke-linecap="round" stroke-linejoin="round"/>
+
+          <!-- Blue Bow on Left Ear -->
+          <g transform="translate(141, 159) rotate(-6)">
+            <path d="M-8 -4 C-26 -24, -42 -12, -33 2 C-43 16, -28 28, -8 10 Z"
+                  fill="#A4D2FF" stroke="#8E5327" stroke-width="8" stroke-linejoin="round"/>
+            <path d="M8 -4 C26 -24, 42 -12, 33 2 C43 16, 28 28, 8 10 Z"
+                  fill="#A4D2FF" stroke="#8E5327" stroke-width="8" stroke-linejoin="round"/>
+            <path d="M-16 0 L-23 -3 M-16 6 L-23 9 M16 0 L23 -3 M16 6 L23 9"
+                  stroke="#8E5327" stroke-width="5.5" stroke-linecap="round"/>
+            <ellipse cx="0" cy="3" rx="11" ry="10" fill="#A4D2FF" stroke="#8E5327" stroke-width="7.5"/>
+          </g>
+
+          <!-- White Face -->
+          <path d="M128 248
+                   C126 212, 162 200, 200 200
+                   C238 200, 274 212, 272 248
+                   C270 274, 238 282, 200 282
+                   C162 282, 130 274, 128 248 Z"
+                fill="#FFFFFF" stroke="#8E5327" stroke-width="8.5" stroke-linejoin="round"/>
+
+          <!-- Eyes -->
+          <ellipse cx="157" cy="236" rx="9.5" ry="13.5" fill="#8E5327"/>
+          <ellipse cx="243" cy="236" rx="9.5" ry="13.5" fill="#8E5327"/>
+
+          <!-- Yellow Oval Nose -->
+          <ellipse cx="200" cy="250" rx="8" ry="5.5" fill="#FFD61A" stroke="#8E5327" stroke-width="4.5"/>
+
+          <!-- Cute Tiny Smile -->
+          <path d="M191 261 Q200 268 209 261" fill="none" stroke="#8E5327" stroke-width="4.5" stroke-linecap="round"/>
+
+          <!-- Pink Collar/Cape Tips -->
+          <path d="M158 282 L143 298 L164 303 Z" fill="#FFA6C7" stroke="#8E5327" stroke-width="8" stroke-linejoin="round"/>
+          <path d="M242 282 L257 298 L236 303 Z" fill="#FFA6C7" stroke="#8E5327" stroke-width="8" stroke-linejoin="round"/>
+
+          <!-- White Torso & Stubby Feet -->
+          <path d="M158 298
+                   C155 325, 155 352, 157 374
+                   C157 389, 194 391, 200 378
+                   C206 391, 243 389, 243 374
+                   C245 352, 245 325, 242 298 Z"
+                fill="#FFFFFF" stroke="#8E5327" stroke-width="8.5" stroke-linejoin="round"/>
+
+          <!-- T-shape divider between legs & foot creases -->
+          <path d="M192 360 L208 360 M200 360 L200 378 M174 375 L190 375 M210 375 L226 375"
+                stroke="#8E5327" stroke-width="6.5" stroke-linecap="round"/>
+
+          <!-- Left Arm + Paw -->
+          <path d="M158 315
+                   C149 306, 148 294, 157 284
+                   C161 269, 178 264, 190 272
+                   C198 278, 196 294, 184 300
+                   C182 310, 170 319, 158 315 Z"
+                fill="#FFFFFF" stroke="#8E5327" stroke-width="8.5" stroke-linejoin="round"/>
+          <path d="M161 286 C161 272, 178 267, 189 275 C196 281, 194 294, 182 298"
+                fill="#FFFFFF" stroke="#8E5327" stroke-width="6.5" stroke-linecap="round"/>
+
+          <!-- Right Arm + Paw -->
+          <path d="M242 315
+                   C251 306, 252 294, 243 284
+                   C239 269, 222 264, 210 272
+                   C202 278, 204 294, 216 300
+                   C218 310, 230 319, 242 315 Z"
+                fill="#FFFFFF" stroke="#8E5327" stroke-width="8.5" stroke-linejoin="round"/>
+          <path d="M239 286 C239 272, 222 267, 211 275 C204 281, 206 294, 218 298"
+                fill="#FFFFFF" stroke="#8E5327" stroke-width="6.5" stroke-linecap="round"/>
+
+          <path d="M192 282 L208 282" stroke="#8E5327" stroke-width="7" stroke-linecap="round"/>
+        </svg>
+      </div>
+
+      <div class="speech-bubble" id="melo-speech">
+        "นิกวาดหัวใจน่ารักจังเลย! น้องมายเมดีใจมากๆ น้า" 🌸
+      </div>
+
+      <div class="love-action-row">
+        <button class="love-btn" onclick="sendLoveBurst(event)">ส่งหัวใจให้นิก 💖</button>
+        <div class="counter-pill">รักนิกไปแล้ว <span id="love-count">100</span>%</div>
+      </div>
+    </section>
+
+    <!-- MUSIC PLAYER PROP SECTION -->
+    <section class="card">
+      <div class="section-title">
+        <span>💿 พร็อบเครื่องเล่นเพลง</span>
+      </div>
+
+      <div class="turntable-prop">
+        <div class="prop-top-bar">
+          <div class="prop-brand">🎀 MY MELODY RECORD</div>
+          <div class="mode-switch">
+            <button class="mode-btn active" id="btn-mode-mp3" onclick="switchMode('mp3')">ไฟล์เพลง (.mp3)</button>
+            <button class="mode-btn" id="btn-mode-yt" onclick="switchMode('yt')">YouTube ออนไลน์</button>
+          </div>
+        </div>
+
+        <div class="turntable-stage" id="turntable-stage">
+          <div class="prop-notes">🎵 🩷 🎶</div>
+
+          <div class="platter-area">
+            <div class="vinyl-disc" id="vinyl-disc">
+              <div class="vinyl-shine"></div>
+              <div class="vinyl-label-text">STUCK WITH U</div>
+            </div>
+            <div class="tonearm-pivot" id="tonearm">
+              <div class="tonearm-rod">
+                <div class="tonearm-head"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="player-controls-panel" id="player-panel">
+            <div class="track-title" id="track-title">Stuck with U 🩷</div>
+            <div class="track-artist">Ariana Grande &amp; Justin Bieber</div>
+
+            <div class="eq-bars">
+              <div class="eq-bar"></div>
+              <div class="eq-bar"></div>
+              <div class="eq-bar"></div>
+              <div class="eq-bar"></div>
+              <div class="eq-bar"></div>
+            </div>
+
+            <div class="progress-wrap">
+              <input type="range" class="progress-slider" id="seek-bar" value="0" min="0" max="100" oninput="seekAudio(this.value)">
+              <div class="time-row">
+                <span id="time-current">0:00</span>
+                <span id="time-total">0:00</span>
+              </div>
+            </div>
+
+            <div class="btn-controls">
+              <button class="play-main-btn" id="play-btn" onclick="togglePlay()">
+                <span id="play-icon">▶️</span> <span id="play-text">เล่นเพลง</span>
+              </button>
+              <button class="upload-mp3-btn" onclick="document.getElementById('mp3-picker').click()">
+                📁 ใส่ไฟล์เพลง
+              </button>
+            </div>
+
+            <div class="status-note" id="player-status">
+              💡 กดปุ่ม <strong>"📁 ใส่ไฟล์เพลง"</strong> เพื่อเลือกไฟล์เพลง Stuck with U (.mp3/.m4a) ในเครื่องมาเล่นได้เลย (หรือวางไฟล์ชื่อ <code>stuck-with-u.mp3</code> ไว้ข้างไฟล์เว็บนี้)
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Reasons (Purely about นิก) -->
+    <section class="card">
+      <div class="section-title">🌟 ทำไมถึงรัก "นิก" ขนาดนี้</div>
+      <div class="reasons-grid">
+        <div class="reason-item">
+          <span class="reason-emoji">🧸</span>
+          <h3>นิกคือความสบายใจ</h3>
+          <p>อยู่กับนิกแล้วเป็นตัวเองได้เต็มที่ เหนื่อยแค่ไหนพอได้คุยกับนิกก็หายเหนื่อยเลย</p>
+        </div>
+        <div class="reason-item">
+          <span class="reason-emoji">🌷</span>
+          <h3>รอยยิ้มของนิก</h3>
+          <p>เวลานิกยิ้มหรือหัวเราะ มันน่ารักจนโลกทั้งใบสดใสขึ้นมาเลยนะ รู้ตัวไหม</p>
+        </div>
+        <div class="reason-item">
+          <span class="reason-emoji">🎀</span>
+          <h3>อยากดูแลนิกไปนานๆ</h3>
+          <p>ไม่ว่าข้างหน้าจะเจอกับเรื่องอะไร ขอแค่มีนิกจับมือกันไว้ในทุกๆ วันก็ดีที่สุดแล้ว</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Love Letter (Purely about นิก, unrelated to song) -->
+    <section class="card">
+      <div class="section-title">💌 จดหมายน้อยถึงนิก</div>
+      <div class="letter-paper">
+        ถึง <strong>นิก</strong> คนเก่งของเค้า,<br>
+        ขอบคุณนะที่เข้ามาเป็นความสุขและเป็นคนสำคัญในทุกๆ วันของเค้า แค่ได้เห็นนิกยิ้ม ได้คุยกัน หรือได้อยู่ข้างๆ นิกแบบทุกวันนี้ เค้าก็ดีใจมากๆ แล้ว<br>
+        ไม่ว่าวันไหนจะเหนื่อยหรือเจอเรื่องไม่สบายใจ อยากให้นิกรู้ไว้นะว่ามีเค้าอยู่ตรงนี้คอยกอด คอยเป็นกำลังใจให้นิกเสมอเลย<br>
+        <strong>รักนิกมากๆ นะ อยู่ให้รักและดูแลกันไปนานๆ เลยน้า 🩷</strong>
+      </div>
+    </section>
+
+    <footer>Made with 💖 &amp; My Melody especially for <strong>นิก</strong></footer>
+  </main>
+
+  <!-- Mini Floating Player Prop -->
+  <div class="mini-prop-float" onclick="togglePlay()" title="กดเล่น/หยุดเพลง">
+    <div class="mini-disc" id="mini-disc"></div>
+    <div style="font-size: 0.85rem; font-weight: 700;">
+      <span id="mini-status">▶️ Stuck with U</span>
+    </div>
+  </div>
+
+  <!-- YouTube IFrame API -->
+  <script src="https://www.youtube.com/iframe_api"></script>
+
+  <script>
+    // ==========================================
+    // 1. DRAW HEART TO UNLOCK ENVELOPE LOGIC
+    // ==========================================
+    const canvas = document.getElementById('heart-canvas');
+    const ctx = canvas.getContext('2d');
+    const drawHint = document.getElementById('draw-hint');
+    const unlockBtn = document.getElementById('unlock-open-btn');
+
+    let isDrawing = false;
+    let isHeartUnlocked = false;
+    let userPoints = [];
+    let heartCheckpoints = [];
+
+    function buildHeartCheckpoints() {
+      heartCheckpoints = [];
+      const cx = 130, cy = 104, scale = 5.1;
+      const total = 24;
+      for (let i = 0; i < total; i++) {
+        const t = (i / total) * Math.PI * 2;
+        const hx = cx + 16 * Math.pow(Math.sin(t), 3) * scale;
+        const hy = cy - (13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t)) * scale;
+        heartCheckpoints.push({ x: hx, y: hy, hit: false });
+      }
+    }
+
+    function drawHeartGuide() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      ctx.save();
+      ctx.beginPath();
+      heartCheckpoints.forEach((pt, idx) => {
+        if (idx === 0) ctx.moveTo(pt.x, pt.y);
+        else ctx.lineTo(pt.x, pt.y);
+      });
+      ctx.closePath();
+      ctx.setLineDash([7, 6]);
+      ctx.lineWidth = 3.5;
+      ctx.strokeStyle = isHeartUnlocked ? '#FF6B9E' : '#FFC2D9';
+      ctx.stroke();
+
+      ctx.setLineDash([]);
+      ctx.fillStyle = '#A4D2FF';
+      ctx.beginPath();
+      ctx.arc(heartCheckpoints[0].x, heartCheckpoints[0].y, 6, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = '#8E5327';
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function getCanvasPos(e) {
+      const rect = canvas.getBoundingClientRect();
+      return {
+        x: (e.clientX - rect.left) * (canvas.width / rect.width),
+        y: (e.clientY - rect.top) * (canvas.height / rect.height)
+      };
+    }
+
+    canvas.addEventListener('pointerdown', (e) => {
+      canvas.setPointerCapture(e.pointerId);
+      isDrawing = true;
+      const pos = getCanvasPos(e);
+      userPoints.push({ ...pos, break: true });
+      checkHeartProgress(pos, e);
+    });
+
+    canvas.addEventListener('pointermove', (e) => {
+      if (!isDrawing) return;
+      const pos = getCanvasPos(e);
+      const prev = userPoints[userPoints.length - 1];
+      userPoints.push({ ...pos, break: false });
+
+      ctx.save();
+      ctx.beginPath();
+      if (prev && !pos.break) {
+        ctx.moveTo(prev.x, prev.y);
+        ctx.lineTo(pos.x, pos.y);
+      }
+      ctx.strokeStyle = '#FF5C97';
+      ctx.lineWidth = 7;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      ctx.stroke();
+      ctx.restore();
+
+      checkHeartProgress(pos, e);
+    });
+
+    function endStroke() { isDrawing = false; }
+    canvas.addEventListener('pointerup', endStroke);
+    canvas.addEventListener('pointercancel', endStroke);
+
+    function checkHeartProgress(pos, pointerEvent) {
+      if (isHeartUnlocked) return;
+
+      heartCheckpoints.forEach(cp => {
+        if (!cp.hit) {
+          const dist = Math.hypot(pos.x - cp.x, pos.y - cp.y);
+          if (dist < 34) cp.hit = true;
+        }
+      });
+
+      const hitCount = heartCheckpoints.filter(c => c.hit).length;
+      const targetHits = Math.ceil(heartCheckpoints.length * 0.72);
+      const pct = Math.min(100, Math.round((hitCount / targetHits) * 100));
+
+      if (hitCount >= targetHits && userPoints.length >= 20) {
+        isHeartUnlocked = true;
+        drawHint.innerHTML = '💖 เย้! วาดหัวใจครบแล้ว ปลดล็อกจดหมายเลย!';
+        unlockBtn.disabled = false;
+        unlockBtn.textContent = 'เปิดจดหมายเลย 🎀';
+        unlockBtn.classList.add('unlocked');
+        if (pointerEvent) createHeartBurst(pointerEvent.clientX, pointerEvent.clientY, 16);
+      } else {
+        drawHint.textContent = `✏️ ลากเส้นวาดรูปหัวใจให้ครบนะ (${pct}%)`;
+      }
+    }
+
+    function resetHeartCanvas() {
+      isHeartUnlocked = false;
+      userPoints = [];
+      buildHeartCheckpoints();
+      drawHeartGuide();
+      drawHint.textContent = '✏️ ลากเส้นวาดรูปหัวใจให้ครบนะ (0%)';
+      unlockBtn.disabled = true;
+      unlockBtn.textContent = '🔒 เปิดจดหมายเลย';
+      unlockBtn.classList.remove('unlocked');
+    }
+
+    buildHeartCheckpoints();
+    drawHeartGuide();
+
+    // ==========================================
+    // 2. FLOATING BACKGROUND HEARTS
+    // ==========================================
+    const bgHearts = document.getElementById('floating-hearts');
+    const heartSymbols = ['🩷', '💖', '🎀', '🌸', '✨'];
+    for (let i = 0; i < 16; i++) {
+      const span = document.createElement('span');
+      span.className = 'bg-heart';
+      span.textContent = heartSymbols[i % heartSymbols.length];
+      span.style.left = Math.random() * 100 + 'vw';
+      span.style.animationDuration = (7 + Math.random() * 8) + 's';
+      span.style.animationDelay = (-Math.random() * 10) + 's';
+      span.style.fontSize = (16 + Math.random() * 16) + 'px';
+      bgHearts.appendChild(span);
+    }
+
+    // ==========================================
+    // 3. MUSIC PLAYER PROP (MP3 + YOUTUBE)
+    // ==========================================
+    let currentMode = 'mp3';
+    let isPlaying = false;
+    let ytPlayer = null;
+    let ytReady = false;
+    let ytTimer = null;
+    let hasLocalAudio = false;
+
+    const audioEl = document.getElementById('local-audio');
+    const seekBar = document.getElementById('seek-bar');
+    const timeCurrent = document.getElementById('time-current');
+    const timeTotal = document.getElementById('time-total');
+    const statusBox = document.getElementById('player-status');
+
+    audioEl.addEventListener('loadedmetadata', () => {
+      hasLocalAudio = true;
+      timeTotal.textContent = formatTime(audioEl.duration);
+      statusBox.innerHTML = '🎵 พร้อมเล่นเพลงแล้ว! กดปุ่ม <strong>"▶️ เล่นเพลง"</strong> ได้เลยนะนิก';
+    });
+    audioEl.addEventListener('error', () => { hasLocalAudio = false; });
+    audioEl.addEventListener('timeupdate', () => {
+      if (currentMode === 'mp3' && audioEl.duration) {
+        seekBar.value = (audioEl.currentTime / audioEl.duration) * 100;
+        timeCurrent.textContent = formatTime(audioEl.currentTime);
+      }
+    });
+    audioEl.addEventListener('ended', () => { setPlayingUI(false); });
+
+    function openSurprise() {
+      if (!isHeartUnlocked) return;
+      document.getElementById('intro-overlay').classList.add('hidden');
+      createHeartBurst(window.innerWidth / 2, window.innerHeight / 2, 18);
+      if (hasLocalAudio) {
+        togglePlay();
+      } else if (location.protocol.startsWith('http') && ytReady) {
+        switchMode('yt');
+        togglePlay();
+      }
+    }
+
+    function loadUserAudio(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      if (ytPlayer && ytReady) ytPlayer.pauseVideo();
+
+      switchMode('mp3');
+      audioEl.src = URL.createObjectURL(file);
+      hasLocalAudio = true;
+      document.getElementById('track-title').textContent = file.name.replace(/\.[^/.]+$/, '') + ' 🩷';
+      statusBox.innerHTML = '✅ โหลดไฟล์เพลงเรียบร้อย กำลังเล่นให้ฟังแล้วนะ! 🎶';
+      audioEl.play().then(() => setPlayingUI(true)).catch(() => setPlayingUI(false));
+    }
+
+    function onYouTubeIframeAPIReady() {
+      ytPlayer = new YT.Player('yt-player', {
+        height: '100%',
+        width: '100%',
+        videoId: 'pE49WK-oNjU',
+        playerVars: { autoplay: 0, controls: 0, rel: 0 },
+        events: {
+          onReady: () => { ytReady = true; },
+          onStateChange: (ev) => {
+            if (currentMode !== 'yt') return;
+            if (ev.data === YT.PlayerState.PLAYING) {
+              setPlayingUI(true);
+              startYtTimer();
+            } else if (ev.data === YT.PlayerState.PAUSED || ev.data === YT.PlayerState.ENDED) {
+              setPlayingUI(false);
+              clearInterval(ytTimer);
+            }
+          },
+          onError: () => {
+            if (currentMode === 'yt') {
+              setPlayingUI(false);
+              statusBox.innerHTML = '⚠️ เปิดไฟล์จากในเครื่องตรงๆ YouTube จะบล็อกเสียงจ้า กดปุ่ม <strong>"📁 ใส่ไฟล์เพลง"</strong> เพื่อเลือกไฟล์ .mp3 มาเล่นแทนได้เลย (เล่นได้ 100%!)';
+            }
+          }
+        }
+      });
+    }
+
+    function startYtTimer() {
+      clearInterval(ytTimer);
+      ytTimer = setInterval(() => {
+        if (ytReady && ytPlayer.getDuration) {
+          const cur = ytPlayer.getCurrentTime();
+          const dur = ytPlayer.getDuration();
+          if (dur > 0) {
+            seekBar.value = (cur / dur) * 100;
+            timeCurrent.textContent = formatTime(cur);
+            timeTotal.textContent = formatTime(dur);
+          }
+        }
+      }, 500);
+    }
+
+    function switchMode(mode) {
+      currentMode = mode;
+      document.getElementById('btn-mode-mp3').classList.toggle('active', mode === 'mp3');
+      document.getElementById('btn-mode-yt').classList.toggle('active', mode === 'yt');
+
+      if (mode === 'mp3') {
+        if (ytReady && ytPlayer.pauseVideo) ytPlayer.pauseVideo();
+        clearInterval(ytTimer);
+        setPlayingUI(!audioEl.paused);
+        if (!hasLocalAudio) {
+          statusBox.innerHTML = '💡 กดปุ่ม <strong>"📁 ใส่ไฟล์เพลง"</strong> เพื่อเลือกไฟล์เพลง Stuck with U (.mp3/.m4a) ในเครื่องมาเล่นได้เลย';
+        }
+      } else {
+        audioEl.pause();
+        setPlayingUI(false);
+        if (location.protocol === 'file:') {
+          statusBox.innerHTML = '⚠️ ตอนนี้เปิดจากในเครื่อง (<code>file://</code>) YouTube อาจเล่นเสียงไม่ได้นะ แนะนำใช้โหมด <strong>"ไฟล์เพลง (.mp3)"</strong> หรือนำเว็บขึ้น GitHub Pages / Netlify จ้า';
+        } else {
+          statusBox.innerHTML = '🌐 พร้อมเล่นผ่าน YouTube ออนไลน์แล้ว กดปุ่ม <strong>"▶️ เล่นเพลง"</strong> ได้เลย!';
+        }
+      }
+    }
+
+    function togglePlay() {
+      if (currentMode === 'mp3') {
+        if (!hasLocalAudio) {
+          document.getElementById('mp3-picker').click();
+          return;
+        }
+        if (audioEl.paused) {
+          audioEl.play();
+          setPlayingUI(true);
+        } else {
+          audioEl.pause();
+          setPlayingUI(false);
+        }
+      } else {
+        if (!ytReady) {
+          statusBox.innerHTML = '⏳ กำลังเชื่อมต่อ YouTube รอสักครู่ หรือกด "📁 ใส่ไฟล์เพลง" เพื่อเล่นจากเครื่องได้เลย';
+          return;
+        }
+        if (ytPlayer.getPlayerState() === YT.PlayerState.PLAYING) {
+          ytPlayer.pauseVideo();
+        } else {
+          ytPlayer.playVideo();
+        }
+      }
+    }
+
+    function seekAudio(pct) {
+      if (currentMode === 'mp3' && audioEl.duration) {
+        audioEl.currentTime = (pct / 100) * audioEl.duration;
+      } else if (currentMode === 'yt' && ytReady && ytPlayer.getDuration) {
+        ytPlayer.seekTo((pct / 100) * ytPlayer.getDuration(), true);
+      }
+    }
+
+    function setPlayingUI(playing) {
+      isPlaying = playing;
+      document.getElementById('vinyl-disc').classList.toggle('playing', playing);
+      document.getElementById('tonearm').classList.toggle('playing', playing);
+      document.getElementById('turntable-stage').classList.toggle('playing', playing);
+      document.getElementById('player-panel').classList.toggle('playing', playing);
+      document.getElementById('mini-disc').classList.toggle('playing', playing);
+
+      document.getElementById('play-icon').textContent = playing ? '⏸️' : '▶️';
+      document.getElementById('play-text').textContent = playing ? 'หยุดเพลง' : 'เล่นเพลง';
+      document.getElementById('mini-status').textContent = playing ? '⏸️ กำลังเล่น...' : '▶️ Stuck with U';
+    }
+
+    function formatTime(sec) {
+      if (!sec || isNaN(sec)) return '0:00';
+      const m = Math.floor(sec / 60);
+      const s = Math.floor(sec % 60);
+      return `${m}:${s < 10 ? '0' : ''}${s}`;
+    }
+
+    // ==========================================
+    // 4. MY MELODY & HEART BURST INTERACTIONS
+    // ==========================================
+    const meloMessages = [
+      '"นิกน่ารักที่สุดในโลกเลย!" 🌸',
+      '"ขอกอดนิกแน่นๆ ทีนึงได้มั้ย 🩷"',
+      '"วันนี้ยิ้มเยอะๆ นะคนเก่งของเค้า ✨"',
+      '"อยู่ข้างๆ กันแบบนี้ไปนานๆ นะนิก 🎀"',
+      '"รักนิกเพิ่มขึ้นอีก 1000% เลย! 💖"'
+    ];
+    let msgIdx = 0;
+    function meloTalk(e) {
+      msgIdx = (msgIdx + 1) % meloMessages.length;
+      document.getElementById('melo-speech').textContent = meloMessages[msgIdx];
+      createHeartBurst(e.clientX, e.clientY, 10);
+    }
+
+    let lovePercent = 100;
+    function sendLoveBurst(e) {
+      lovePercent += 100;
+      document.getElementById('love-count').textContent = lovePercent.toLocaleString();
+      createHeartBurst(e.clientX, e.clientY, 16);
+    }
+
+    function createHeartBurst(x, y, count = 12) {
+      const icons = ['💖', '🩷', '🎀', '✨', '💕'];
+      for (let i = 0; i < count; i++) {
+        const el = document.createElement('span');
+        el.className = 'burst-heart';
+        el.textContent = icons[Math.floor(Math.random() * icons.length)];
+        el.style.left = x + 'px';
+        el.style.top = y + 'px';
+        const angle = Math.random() * Math.PI * 2;
+        const dist = 60 + Math.random() * 110;
+        el.style.setProperty('--tx', Math.cos(angle) * dist + 'px');
+        el.style.setProperty('--ty', Math.sin(angle) * dist - 30 + 'px');
+        el.style.setProperty('--rot', (Math.random() * 90 - 45) + 'deg');
+        document.body.appendChild(el);
+        setTimeout(() => el.remove(), 1100);
+      }
+    }
+  </script>
+</body>
+</html>
